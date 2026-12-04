@@ -13,10 +13,14 @@ function App(){
  const [result,setResult]=useState(null); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
  const chosen=carriers.find(c=>c.id===carrier);
  async function submit(e){e.preventDefault();setBusy(true);setError('');setResult(null);
-  try {const body=mode==='track'?{courier:carrier,consignment:tracking.trim()}:{pickupPincode:pickup.trim(),deliveryPincode:delivery.trim()};
-   const r=await fetch(mode==='track'?'/api/track':'/api/serviceability',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-   const data=await r.json(); if(!r.ok && r.status!==501) throw new Error(data.error||'Request failed'); setResult(data);
-  }catch(err){setError(err.message||'Unable to reach CourierHub server. Start the backend and try again.')}finally{setBusy(false)}
+  // The live courier APIs are not connected yet. Never invent tracking or serviceability results.
+  await new Promise(resolve=>setTimeout(resolve,350));
+  if(mode==='track'){
+   setResult({status:'integration_pending',message:'Live shipment tracking is not connected yet.',details:`${chosen.name} must provide approved API access and credentials before CourierHub can display live tracking events. You can visit the courier's official website for now.`,officialUrl:chosen.url});
+  } else {
+   setResult({status:'integration_pending',message:'Pincode serviceability cannot be verified yet.',details:'CourierHub needs approved pickup-to-delivery serviceability data from both TPC and Shree Nandan. No courier is marked available or unavailable until the carriers provide that data.'});
+  }
+  setBusy(false);
  }
  return <div className="app"><header className="topbar"><a className="brand" href="#home"><span className="brand-icon"><PackageSearch size={22}/></span><span>Courier<span className="brand-accent">Hub</span><small>SHIPMENTS, SIMPLIFIED</small></span></a><nav><a href="#track">Track</a><a href="#serviceability">Pincode serviceability</a><a href="#partners">Our partners</a></nav><a className="nav-cta" href="#track">Track a parcel <ArrowRight size={16}/></a><button className="mobile-menu" aria-label="Menu"><Menu/></button></header>
  <main id="home"><section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="pulse"/> ONE PLACE. TWO COURIER NETWORKS.</div><h1>Every shipment.<br/><em>One place.</em></h1><p>Track your consignment and check courier availability between pincodes — all from one simple dashboard.</p><div className="hero-points"><span><ShieldCheck size={17}/> Simple & secure</span><span><Clock3 size={17}/> Shipment updates</span></div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="parcel"><PackageSearch size={72} strokeWidth={1.2}/><span className="parcel-line"/></div><div className="float-card card-a"><span className="mini-dot green"/> Two courier partners</div><div className="float-card card-b"><MapPin size={16}/> Pincode check</div></div></section>
